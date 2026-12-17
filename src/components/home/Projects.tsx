@@ -3,8 +3,9 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { isPlaceholder, projects, ui, type Project, type Track } from "@/content/content";
+import { isPlaceholder, isProduction, projects, ui, type Project, type Track } from "@/content/content";
 import { useLang } from "@/lib/i18n";
+import { Fill } from "@/components/Fill";
 
 type Filter = "all" | Track;
 
@@ -14,18 +15,19 @@ const MAX_CHIPS = 4;
 const trackColor: Record<Track, string> = { be: "text-navy", ml: "text-gold-ink" };
 const trackAccent: Record<Track, string> = { be: "bg-navy", ml: "bg-gold" };
 
-// Featured projects first, then the rest, each in content.ts order.
-const ORDERED = [...projects.filter((p) => p.featured), ...projects.filter((p) => !p.featured)];
-
 function count(filter: Filter) {
   return filter === "all" ? projects.length : projects.filter((p) => p.track === filter).length;
 }
 
 function ProjectCard({ p }: { p: Project }) {
   const { t } = useLang();
+  const title = typeof p.title === "string" ? p.title : t(p.title);
   const hasThumbnail = Boolean(p.thumbnail) && !isPlaceholder(p.thumbnail);
-  const shownStack = p.stack.slice(0, MAX_CHIPS);
-  const extraCount = p.stack.length - shownStack.length;
+  const resultText = p.result ? t(p.result) : "";
+  const showResult = Boolean(resultText) && (!isProduction || !isPlaceholder(resultText));
+  const visibleStack = isProduction ? p.stack.filter((item) => !isPlaceholder(item)) : p.stack;
+  const shownStack = visibleStack.slice(0, MAX_CHIPS);
+  const extraCount = visibleStack.length - shownStack.length;
 
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-[10px] border border-card-line bg-white">
@@ -49,26 +51,32 @@ function ProjectCard({ p }: { p: Project }) {
           <span className={trackColor[p.track]}>{t(ui.filter[p.track])}</span>
           <span className="text-muted">, {p.when}</span>
         </p>
-        <h3 className="m-0 mt-2 text-[24px] font-extrabold leading-[1.05] [font-stretch:78%]">{p.title}</h3>
+        <h3 className="m-0 mt-2 text-[24px] font-extrabold leading-[1.05] [font-stretch:78%]">{title}</h3>
         <p className="m-0 mt-2 text-body">{t(p.line)}</p>
-        {p.result && <p className="m-0 mt-3 font-bold text-navy">{t(p.result)}</p>}
+        {showResult && (
+          <p className="m-0 mt-3 font-bold text-navy">
+            <Fill text={resultText} />
+          </p>
+        )}
 
         <div className="mt-auto pt-4">
-          <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label={t(ui.detail.stack)}>
-            {shownStack.map((item) => (
-              <li
-                key={item}
-                className="rounded bg-mist px-2 py-0.5 text-[13px] font-medium leading-snug text-muted"
-              >
-                {item}
-              </li>
-            ))}
-            {extraCount > 0 && (
-              <li className="rounded bg-mist px-2 py-0.5 text-[13px] font-semibold leading-snug text-muted">
-                +{extraCount}
-              </li>
-            )}
-          </ul>
+          {shownStack.length > 0 && (
+            <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label={t(ui.detail.stack)}>
+              {shownStack.map((item) => (
+                <li
+                  key={item}
+                  className="rounded bg-mist px-2 py-0.5 text-[13px] font-medium leading-snug text-muted"
+                >
+                  <Fill text={item} />
+                </li>
+              ))}
+              {extraCount > 0 && (
+                <li className="rounded bg-mist px-2 py-0.5 text-[13px] font-semibold leading-snug text-muted">
+                  +{extraCount}
+                </li>
+              )}
+            </ul>
+          )}
 
           <div className="mt-3 flex items-center justify-end border-t border-line pt-1">
             <Link
@@ -76,7 +84,7 @@ function ProjectCard({ p }: { p: Project }) {
               className="inline-flex min-h-11 items-center font-semibold text-navy underline underline-offset-4 hover:no-underline"
             >
               {t(ui.seeDetails)}
-              <span className="sr-only">: {p.title}</span>
+              <span className="sr-only">: {title}</span>
             </Link>
           </div>
         </div>
@@ -88,7 +96,7 @@ function ProjectCard({ p }: { p: Project }) {
 export function Projects() {
   const { t } = useLang();
   const [filter, setFilter] = useState<Filter>("all");
-  const visible = ORDERED.filter((p) => filter === "all" || p.track === filter);
+  const visible = projects.filter((p) => filter === "all" || p.track === filter);
 
   return (
     <section id="projects" aria-labelledby="projects-title" className="container pt-28">

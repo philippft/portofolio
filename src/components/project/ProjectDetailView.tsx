@@ -1,34 +1,72 @@
 "use client";
 
+import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { isPlaceholder, isProduction, ui, type L, type Project, type Track } from "@/content/content";
+import {
+  isPlaceholder,
+  isProduction,
+  ui,
+  type L,
+  type Project,
+  type TextBlock,
+  type Title,
+  type Track,
+} from "@/content/content";
 import { useLang } from "@/lib/i18n";
 import { Fill } from "@/components/Fill";
 import { Navbar } from "@/components/Navbar";
 
-type PagerItem = { slug: string; title: string };
+type PagerItem = { slug: string; title: Title };
 
 const trackColor: Record<Track, string> = { be: "text-on-navy", ml: "text-gold" };
 
-function Section({ title, body }: { title: L; body: L }) {
+function Section({ title, body }: { title: L; body: TextBlock }) {
   const { t } = useLang();
-  const text = t(body);
-  if (isProduction && isPlaceholder(text)) return null;
+  const parts = Array.isArray(body) ? body : [body];
+  const localized = parts.map((part) => t(part)).filter(Boolean);
+  const visible = isProduction ? localized.filter((part) => !isPlaceholder(part)) : localized;
+  if (visible.length === 0) return null;
 
   return (
     <section className="mt-10 first:mt-0">
       <h2 className="m-0 text-[20px] font-bold text-ink">{t(title)}</h2>
       <p className="m-0 mt-2 text-body">
-        <Fill text={text} />
+        {visible.map((part, i) => (
+          <Fragment key={i}>
+            {i > 0 && " "}
+            <Fill text={part} />
+          </Fragment>
+        ))}
       </p>
     </section>
   );
 }
 
-function Screenshot({ src, alt }: { src: string; alt: string }) {
+function ApproachSection({ title, items }: { title: L; items: L[] }) {
+  const { t } = useLang();
+  const localized = items.map((item) => t(item)).filter(Boolean);
+  const visible = isProduction ? localized.filter((item) => !isPlaceholder(item)) : localized;
+  if (visible.length === 0) return null;
+
+  return (
+    <section className="mt-10 first:mt-0">
+      <h2 className="m-0 text-[20px] font-bold text-ink">{t(title)}</h2>
+      <ul className="m-0 mt-2 list-disc space-y-2 pl-5 text-body">
+        {visible.map((item, i) => (
+          <li key={i}>
+            <Fill text={item} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Screenshot({ src, alt }: { src?: string; alt: string }) {
+  if (!src) return null;
   const placeholder = isPlaceholder(src);
-  if (!src || (isProduction && placeholder)) return null;
+  if (isProduction && placeholder) return null;
 
   return (
     <div className="relative mb-10 flex aspect-[16/10] items-center justify-center overflow-hidden rounded-[10px] border border-card-line bg-mist px-6 text-center">
@@ -51,12 +89,21 @@ export function ProjectDetailView({
   next?: PagerItem;
 }) {
   const { t } = useLang();
+  const resolveTitle = (title: Title) => (typeof title === "string" ? title : t(title));
+  const projectTitle = resolveTitle(project.title);
   const d = project.detail;
+
   const visibleScores = d?.scores
     ? isProduction
       ? d.scores.filter((s) => !isPlaceholder(s.score))
       : d.scores
     : [];
+  const showScoresTable = isProduction ? visibleScores.length >= 2 : visibleScores.length > 0;
+
+  const visibleStack = isProduction
+    ? project.stack.filter((item) => !isPlaceholder(item))
+    : project.stack;
+
   const noStoryText = t(ui.detail.noStory);
   const showNoStory = !d && (!isProduction || !isPlaceholder(noStoryText));
 
@@ -82,7 +129,7 @@ export function ProjectDetailView({
             {t(ui.filter[project.track])}, {project.when}
           </p>
           <h1 className="mt-3 text-[clamp(44px,7vw,88px)] font-extrabold leading-[0.92] [font-stretch:68%]">
-            {project.title}
+            {projectTitle}
           </h1>
           <p className="m-0 mt-5 max-w-[760px] text-[22px] leading-[1.4] text-[#e3e7f5]">
             {t(d ? d.headline : project.line)}
@@ -95,12 +142,12 @@ export function ProjectDetailView({
         <div className="mx-auto max-w-[760px] pb-24 pt-12">
           {d ? (
             <>
-              <Screenshot src={d.screenshot} alt={project.title} />
+              <Screenshot src={d.screenshot} alt={projectTitle} />
               <Section title={ui.detail.problem} body={d.problem} />
-              <Section title={ui.detail.approach} body={d.approach} />
+              <ApproachSection title={ui.detail.approach} items={d.approach} />
               <Section title={ui.detail.result} body={d.result} />
 
-              {visibleScores.length > 0 && (
+              {showScoresTable && (
                 <div className="mt-6 overflow-x-auto">
                   <table className="w-full border-collapse text-left">
                     <caption className="pb-2 text-left text-[15px] font-semibold text-muted">
@@ -136,10 +183,19 @@ export function ProjectDetailView({
             )
           )}
 
-          <section className="mt-10 first:mt-0">
-            <h2 className="m-0 text-[20px] font-bold text-ink">{t(ui.detail.stack)}</h2>
-            <p className="m-0 mt-2 text-body">{project.stack.join(", ")}</p>
-          </section>
+          {visibleStack.length > 0 && (
+            <section className="mt-10 first:mt-0">
+              <h2 className="m-0 text-[20px] font-bold text-ink">{t(ui.detail.stack)}</h2>
+              <p className="m-0 mt-2 text-body">
+                {visibleStack.map((item, i) => (
+                  <Fragment key={item}>
+                    {i > 0 && ", "}
+                    <Fill text={item} />
+                  </Fragment>
+                ))}
+              </p>
+            </section>
+          )}
 
           <nav
             aria-label={t(ui.detail.pagerLabel)}
@@ -148,7 +204,9 @@ export function ProjectDetailView({
             {prev ? (
               <Link href={`/projects/${prev.slug}`} className="group flex min-h-11 flex-col">
                 <span className="text-[14px] text-muted">{t(ui.detail.prevProject)}</span>
-                <span className="font-bold text-navy group-hover:underline group-hover:underline-offset-4">{prev.title}</span>
+                <span className="font-bold text-navy group-hover:underline group-hover:underline-offset-4">
+                  {resolveTitle(prev.title)}
+                </span>
               </Link>
             ) : (
               <span />
@@ -156,7 +214,9 @@ export function ProjectDetailView({
             {next && (
               <Link href={`/projects/${next.slug}`} className="group ml-auto flex min-h-11 flex-col text-right">
                 <span className="text-[14px] text-muted">{t(ui.detail.nextProject)}</span>
-                <span className="font-bold text-navy group-hover:underline group-hover:underline-offset-4">{next.title}</span>
+                <span className="font-bold text-navy group-hover:underline group-hover:underline-offset-4">
+                  {resolveTitle(next.title)}
+                </span>
               </Link>
             )}
           </nav>

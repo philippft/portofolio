@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { projects } from "@/content/content";
+import { projects, titleEn } from "@/content/content";
 import { ogImage } from "@/lib/site";
 import { ProjectDetailView } from "@/components/project/ProjectDetailView";
 
@@ -16,11 +16,12 @@ export function generateMetadata({ params }: Props): Metadata {
   const project = projects.find((p) => p.slug === params.slug);
   if (!project) return {};
   const url = `/projects/${project.slug}`;
-  const fullTitle = `${project.title}, Philip Tomasui`;
+  const title = titleEn(project.title);
+  const fullTitle = `${title}, Philip Tomasui`;
   // The layout's title template appends ", Philip Tomasui" to <title>.
   // Open Graph and Twitter are set here too, otherwise they would keep the home page's title.
   return {
-    title: project.title,
+    title,
     description: project.line.en,
     alternates: { canonical: url },
     openGraph: { type: "article", title: fullTitle, description: project.line.en, url, images: [ogImage] },
