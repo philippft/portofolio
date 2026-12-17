@@ -20,3 +20,6 @@ pnpm-debug.log*
 
 # Local environment files
 .env*.local
+
+# Prompt / draft notes
+konten-detail-proyek.md

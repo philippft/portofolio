@@ -1,4 +1,4 @@
-import { contacts, profile, ui } from "@/content/content";
+import { contacts, isPlaceholder, isProduction, profile, ui } from "@/content/content";
 import { Fill } from "@/components/Fill";
 import { LangToggle } from "@/components/LangToggle";
 import { LocalTime } from "@/components/LocalTime";
@@ -24,6 +24,10 @@ const heading = "m-0 mb-3 text-[15px] font-semibold text-white";
 const rowLink = "flex min-h-11 items-center gap-3 border-b border-navy-line py-2";
 
 export function Footer() {
+  const visibleContacts = isProduction
+    ? contacts.filter((c) => !isPlaceholder(c.handle))
+    : contacts;
+
   return (
     <footer className="overflow-hidden bg-navy-deep text-on-navy">
       <div className="container grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-x-8 gap-y-9 pt-14">
@@ -63,7 +67,7 @@ export function Footer() {
             <T x={ui.footer.reachMe} />
           </h2>
           <ul className="m-0 list-none p-0">
-            {contacts.map((c) => {
+            {visibleContacts.map((c) => {
               const Icon = ICONS[c.key];
               const body = (
                 <>
@@ -121,11 +125,10 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Oversized closing wordmark. Flex centring keeps it centred even when it is wider than the screen;
-          the footer's overflow-hidden clips the sides so the page never scrolls sideways. */}
+      {/* Closing wordmark scaled with vw so it fits cleanly without clipping or excess height. */}
       <div
         aria-hidden="true"
-        className="flex select-none justify-center whitespace-nowrap text-[clamp(120px,24vw,330px)] font-extrabold leading-[0.74] text-[#1e2b6d] [font-stretch:62%]"
+        className="container flex select-none justify-center whitespace-nowrap pb-2 text-[clamp(48px,18vw,190px)] font-extrabold leading-[0.82] text-[#1e2b6d] [font-stretch:62%]"
       >
         {profile.wordmark}
       </div>

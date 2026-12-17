@@ -1,11 +1,27 @@
 import { Fragment } from "react";
+import { isProduction } from "@/content/content";
 
 // Matches "[ISI]" and "[ISI: …]" placeholders, including ones in the middle of a sentence.
 const PLACEHOLDER = /(\[ISI[^\]]*\])/g;
 
-/** Renders text, highlighting any unfilled [ISI: …] placeholder so it is obvious on the page. */
+export function stripPlaceholders(text: string): string {
+  return text
+    .replace(PLACEHOLDER, "")
+    .replace(/[,;:]+\s*([.!?])/g, "$1")
+    .replace(/\s+([.,;:!?])/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .replace(/[\s,;:–—-]+$/g, "")
+    .trim();
+}
+
+/** Renders text, highlighting any unfilled [ISI: …] placeholder in dev and stripping it in production. */
 export function Fill({ text }: { text: string }) {
   if (!text.includes("[ISI")) return <>{text}</>;
+
+  if (isProduction) {
+    const cleaned = stripPlaceholders(text);
+    return cleaned ? <>{cleaned}</> : null;
+  }
 
   return (
     <>

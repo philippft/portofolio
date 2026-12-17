@@ -7,7 +7,10 @@ export type Lang = 'en' | 'id';
 export type L = { en: string; id: string };
 export type Track = 'be' | 'ml';
 
-export const isPlaceholder = (s: string) => s.startsWith('[ISI');
+export const isPlaceholder = (s?: string | null) =>
+  typeof s === 'string' && s.trim().startsWith('[ISI');
+
+export const isProduction = process.env.NODE_ENV === 'production';
 
 /* ------------------------------------------------------------------ */
 /* Profile                                                             */
@@ -35,6 +38,7 @@ export const profile = {
     id: 'Saya membangun back-end Laravel dan Express, dan melatih model machine learning untuk data berbahasa Indonesia dan Bali.',
   } as L,
   lookingFor: { en: 'Looking for a back-end or ML internship from', id: 'Mencari magang back-end atau ML mulai' } as L,
+  lookingForNoDate: { en: 'Looking for a back-end or ML internship.', id: 'Sedang mencari magang back-end atau ML.' } as L,
   availableFrom: '[ISI: bulan/tahun]',
 };
 
@@ -390,7 +394,7 @@ export const ui = {
     language: { en: 'Language', id: 'Bahasa' },
     backToTop: { en: 'Back to top', id: 'Kembali ke atas' },
     timeZoneLabel: { en: 'WITA', id: 'WITA' },
-    built: { en: 'Built with Next.js and Tailwind CSS. Updated November 2026.', id: 'Dibuat dengan Next.js dan Tailwind CSS. Diperbarui November 2026.' },
+    built: { en: 'Built with Next.js and Tailwind CSS. Updated December 2026.', id: 'Dibuat dengan Next.js dan Tailwind CSS. Diperbarui Desember 2026.' },
   },
   notFound: {
     title: { en: 'Page not found', id: 'Halaman tidak ditemukan' },

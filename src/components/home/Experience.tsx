@@ -1,6 +1,6 @@
 "use client";
 
-import { experience, ui } from "@/content/content";
+import { experience, isPlaceholder, isProduction, ui } from "@/content/content";
 import { useLang } from "@/lib/i18n";
 import { Fill } from "@/components/Fill";
 
@@ -18,25 +18,31 @@ export function Experience() {
         </h2>
 
         <ol className="m-0 min-w-0 flex-[1_1_520px] list-none p-0">
-          {experience.map((item) => (
-            <li
-              key={item.title.en}
-              className="flex flex-wrap gap-x-6 gap-y-1 border-t border-line py-4"
-            >
-              <p className="m-0 flex flex-[0_0_132px] items-center gap-2 self-start font-semibold text-muted">
-                {item.current && (
-                  <span aria-hidden="true" className="inline-block h-[9px] w-[9px] shrink-0 rounded-full bg-live" />
-                )}
-                <span>{t(item.when)}</span>
-              </p>
-              <div className="min-w-0 flex-[1_1_280px]">
-                <h3 className="m-0 font-bold text-ink">{t(item.title)}</h3>
-                <p className="m-0 mt-1 text-body">
-                  <Fill text={t(item.desc)} />
+          {experience.map((item) => {
+            const desc = t(item.desc);
+            const showDesc = Boolean(desc.trim()) && (!isProduction || !isPlaceholder(desc));
+            return (
+              <li
+                key={item.title.en}
+                className="flex flex-wrap gap-x-6 gap-y-1 border-t border-line py-4"
+              >
+                <p className="m-0 flex flex-[0_0_132px] items-center gap-2 self-start font-semibold text-muted">
+                  {item.current && (
+                    <span aria-hidden="true" className="inline-block h-[9px] w-[9px] shrink-0 rounded-full bg-live" />
+                  )}
+                  <span>{t(item.when)}</span>
                 </p>
-              </div>
-            </li>
-          ))}
+                <div className="min-w-0 flex-[1_1_280px]">
+                  <h3 className="m-0 font-bold text-ink">{t(item.title)}</h3>
+                  {showDesc && (
+                    <p className="m-0 mt-1 text-body">
+                      <Fill text={desc} />
+                    </p>
+                  )}
+                </div>
+              </li>
+            );
+          })}
         </ol>
       </div>
     </section>

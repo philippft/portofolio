@@ -86,6 +86,8 @@ Project detail pages live at `/projects/[slug]` and show: problem, approach, res
 
 ## Workflow
 
-- `npm run dev`, `npm run build`, `npm run lint`. Run build and lint after every task; fix what breaks.
-- Work on the `redesign` branch. Small commits with clear messages.
+- `npm run dev`, `npm run build`, `npm run lint`. Always run `npm run build` before committing and ensure there are no TypeScript or ESLint errors.
+- Always work directly on the `main` branch. Do not create new branches unless explicitly requested.
+- Committing directly is allowed after a passing build, but **always ask for confirmation before running `git push`**, because pushing to `main` automatically deploys to production via CI/CD.
+- Never use `git push --force` or `git reset --hard` without explicit permission.
 - Ask before deleting anything that is not listed in the cleanup report Philip approved.

@@ -20,7 +20,7 @@ export function IdCard() {
 
   return (
     // Below lg the card sits under the text, so the straps get their own room above it.
-    <div className="relative mx-auto w-[320px] max-w-[calc(100vw-80px)] pt-[140px] lg:pt-12">
+    <div className="relative mx-auto w-full max-w-sm pt-[140px] md:w-[320px] lg:pt-12">
       <div className="relative">
         {/* Lanyard straps: their bottom ends meet at the card's lanyard hole. */}
         <div
@@ -34,7 +34,7 @@ export function IdCard() {
 
         <figure
           aria-label={t(ui.card.label)}
-          className="relative m-0 -rotate-[4deg] overflow-hidden rounded-[18px] bg-white text-ink shadow-[0_30px_60px_rgba(8,14,45,.45)]"
+          className="relative m-0 w-full rotate-0 overflow-hidden rounded-[18px] bg-white text-ink shadow-[0_30px_60px_rgba(8,14,45,.45)] md:-rotate-[4deg]"
         >
           <div className="px-5 pb-5 pt-3">
             <div aria-hidden="true" className="mx-auto h-3 w-16 rounded-full bg-[#dfe3ee]" />
@@ -50,7 +50,7 @@ export function IdCard() {
                 alt={t(ui.card.photoAlt)}
                 fill
                 priority
-                sizes="(max-width: 400px) calc(100vw - 120px), 280px"
+                sizes="(max-width: 767px) calc(100vw - 88px), 280px"
                 className="object-cover [object-position:50%_30%]"
               />
             </div>
@@ -60,9 +60,9 @@ export function IdCard() {
 
             <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
               {facts.map((f) => (
-                <div key={f.label}>
+                <div key={f.label} className="min-w-0">
                   <dt className="text-[13px] leading-tight text-muted">{f.label}</dt>
-                  <dd className="m-0 text-[15px] font-semibold leading-snug">{f.value}</dd>
+                  <dd className="m-0 break-words text-[15px] font-semibold leading-snug">{f.value}</dd>
                 </div>
               ))}
             </dl>
@@ -70,7 +70,7 @@ export function IdCard() {
 
           <figcaption className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 bg-gold px-5 py-3 text-[14px] font-bold text-ink">
             <span>{t(ui.card.footer)}</span>
-            <span>{profile.email}</span>
+            <span className="min-w-0 break-words">{profile.email}</span>
           </figcaption>
         </figure>
       </div>
