@@ -24,6 +24,19 @@
   }
 }
 
+html[data-intro="pending"] body {
+  overflow: hidden;
+}
+
+html[data-intro="pending"]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  background: #121a3d;
+  pointer-events: none;
+}
+
 @layer utilities {
   /* Hide the scrollbar but keep the element scrollable (touch, trackpad, keyboard). */
   .no-scrollbar {
@@ -36,6 +49,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html[data-intro="pending"]::after {
+    display: none;
+  }
+
   html {
     scroll-behavior: auto;
   }

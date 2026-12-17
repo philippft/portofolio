@@ -40,6 +40,8 @@ export const metadata: Metadata = {
   },
 };
 
+const introBootstrap = `(function(){try{if(location.pathname!=="/")return;if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;if(sessionStorage.getItem("philip_intro_seen")==="1")return;document.documentElement.dataset.intro="pending";}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -47,6 +49,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={archivo.variable}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: introBootstrap }} />
+      </head>
       <body id="top" className="min-h-screen bg-white font-sans text-ink antialiased">
         <LanguageProvider>
           {children}
