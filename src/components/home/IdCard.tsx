@@ -6,7 +6,7 @@ import { motion, useMotionValue, useSpring } from "motion/react";
 import { profile, ui } from "@/content/content";
 import { useLang } from "@/lib/i18n";
 
-export type CardIntroMode = "static" | "waiting" | "drop" | "subtle";
+export type CardIntroMode = "static" | "waiting" | "drop";
 
 /**
  * The student ID card hanging from a lanyard. The only element on the site
@@ -136,21 +136,6 @@ export function IdCard({
     return (
       <div className="relative mx-auto w-full max-w-sm pt-[68px] md:w-[320px] md:pt-[140px] lg:pt-12">
         {cardInner}
-      </div>
-    );
-  }
-
-  if (introMode === "subtle") {
-    return (
-      <div className="relative mx-auto w-full max-w-sm pt-[68px] md:w-[320px] md:pt-[140px] lg:pt-12">
-        <motion.div
-          style={{ transformOrigin: "50% 0%" }}
-          initial={{ opacity: 0, y: 18, rotate: finalRotate }}
-          animate={{ opacity: 1, y: 0, rotate: finalRotate }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        >
-          {cardInner}
-        </motion.div>
       </div>
     );
   }

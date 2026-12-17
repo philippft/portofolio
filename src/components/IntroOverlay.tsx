@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 
-const INTRO_KEY = "philip_intro_seen";
+const INTRO_KEY = "intro-seen";
 const FIRST_NAME = "PHILIP".split("");
 const LAST_NAME = "TOMASUI".split("");
 
@@ -15,9 +15,26 @@ export function markIntroSeen() {
   }
 }
 
-export function hasSeenIntro(): boolean {
+export function isForceIntro(): boolean {
   try {
-    return sessionStorage.getItem(INTRO_KEY) === "1";
+    return new URLSearchParams(window.location.search).get("intro") === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function shouldPlayIntro(): boolean {
+  try {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return false;
+    }
+    if (isForceIntro()) {
+      return true;
+    }
+    if (document.documentElement.dataset.intro === "seen") {
+      return false;
+    }
+    return sessionStorage.getItem(INTRO_KEY) !== "1";
   } catch {
     return false;
   }
@@ -47,6 +64,8 @@ export function IntroOverlay({
   );
 
   useEffect(() => {
+    // Save sessionStorage immediately when the intro starts so a mid-animation reload won't replay it.
+    markIntroSeen();
     delete document.documentElement.dataset.intro;
     document.body.style.overflow = "hidden";
 
@@ -63,6 +82,7 @@ export function IntroOverlay({
 
   return (
     <motion.div
+      data-intro-overlay=""
       role="presentation"
       aria-label="Intro animation"
       onClick={() => triggerExit(true)}

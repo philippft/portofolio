@@ -5,11 +5,11 @@ import { motion } from "motion/react";
 import { isPlaceholder, isProduction, profile, ui } from "@/content/content";
 import { useLang } from "@/lib/i18n";
 import { Fill } from "@/components/Fill";
-import { hasSeenIntro, IntroOverlay } from "@/components/IntroOverlay";
+import { IntroOverlay, markIntroSeen, shouldPlayIntro } from "@/components/IntroOverlay";
 import { Navbar } from "@/components/Navbar";
 import { IdCard, type CardIntroMode } from "./IdCard";
 
-type TextRevealMode = "static" | "hidden" | "reveal" | "subtle";
+type TextRevealMode = "static" | "hidden" | "reveal";
 
 const HERO_EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -31,22 +31,18 @@ export function Hero() {
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      delete document.documentElement.dataset.intro;
+
+    if (!shouldPlayIntro()) {
+      document.documentElement.dataset.intro = "seen";
+      setShowOverlay(false);
       setCardMode("static");
       setTextMode("static");
-      setTiltReady(false);
+      setTiltReady(!reduced);
       return;
     }
 
-    if (hasSeenIntro()) {
-      delete document.documentElement.dataset.intro;
-      setCardMode("subtle");
-      setTextMode("subtle");
-      setTiltReady(true);
-      return;
-    }
-
+    // Mark seen immediately at intro start so a reload mid-animation does not replay it.
+    markIntroSeen();
     setShowOverlay(true);
     setCardMode("waiting");
     setTextMode("hidden");
@@ -72,6 +68,7 @@ export function Hero() {
   );
 
   const handleOverlayComplete = useCallback(() => {
+    document.documentElement.dataset.intro = "seen";
     setShowOverlay(false);
   }, []);
 
@@ -86,12 +83,10 @@ export function Hero() {
         transition: { duration: 0 },
       };
     }
-    const stagger = textMode === "subtle" ? 0.06 : 0.08;
-    const distance = textMode === "subtle" ? 10 : 14;
     return {
-      initial: { opacity: 0, y: distance },
+      initial: { opacity: 0, y: 14 },
       animate: { opacity: 1, y: 0 },
-      transition: { duration: 0.45, delay: index * stagger, ease: HERO_EASE },
+      transition: { duration: 0.45, delay: index * 0.08, ease: HERO_EASE },
     };
   };
 

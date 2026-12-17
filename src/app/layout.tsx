@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   },
 };
 
-const introBootstrap = `(function(){try{if(location.pathname!=="/")return;if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;if(sessionStorage.getItem("philip_intro_seen")==="1")return;document.documentElement.dataset.intro="pending";}catch(e){}})();`;
+const introBootstrap = `(function(){try{if(location.pathname!=="/")return;var force=new URLSearchParams(location.search).get("intro")==="1";var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;if(reduced){document.documentElement.dataset.intro="seen";return;}if(!force&&sessionStorage.getItem("intro-seen")==="1"){document.documentElement.dataset.intro="seen";return;}document.documentElement.dataset.intro="pending";}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -48,7 +48,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={archivo.variable}>
+    <html lang="en" className={archivo.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: introBootstrap }} />
       </head>

@@ -24,6 +24,10 @@
   }
 }
 
+html[data-intro="seen"] [data-intro-overlay] {
+  display: none;
+}
+
 html[data-intro="pending"] body {
   overflow: hidden;
 }
@@ -49,7 +53,8 @@ html[data-intro="pending"]::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html[data-intro="pending"]::after {
+  html[data-intro="pending"]::after,
+  [data-intro-overlay] {
     display: none;
   }
 
