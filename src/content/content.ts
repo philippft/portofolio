@@ -121,7 +121,7 @@ export type ProjectDetail = {
   takeaway: TextBlock;
   screenshot?: string; // image path, or an [ISI] placeholder
   metric?: string | L; // plain string, or EN/ID text when the header needs translating
-  scores?: { model: string; score: string }[];
+  scores?: { model: string | L; score: string }[]; // model: plain string, or EN/ID text
 };
 
 export type Project = {
@@ -375,7 +375,7 @@ export const projects: Project[] = [
         id: 'KNN dan SVM hanya melihat rata-rata MFCC, sedangkan LSTM membaca perubahan suara dari waktu ke waktu. Pola waktu itulah yang membedakan instrumen bernada mirip.',
       },
       screenshot: '[ISI: spektrogram tiap instrumen atau confusion matrix]',
-      metric: 'Accuracy',
+      metric: { en: 'Accuracy', id: 'Akurasi' },
       scores: [
         { model: 'LSTM', score: '97.3%' },
         { model: 'SVM', score: '92.7%' },
@@ -443,7 +443,7 @@ export const projects: Project[] = [
       scores: [
         { model: 'AdaBoost + hybrid sampling', score: '93.36%' },
         { model: 'SVM + hybrid sampling', score: '92.03%' },
-        { model: 'Random Forest + feature selection + SMOTE', score: '88.89%' },
+        { model: { en: 'Random Forest + feature selection + SMOTE', id: 'Random Forest + seleksi fitur + SMOTE' }, score: '88.89%' },
       ],
     },
   },

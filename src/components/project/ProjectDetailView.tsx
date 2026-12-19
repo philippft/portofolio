@@ -162,9 +162,11 @@ export function ProjectDetailView({
                       </tr>
                     </thead>
                     <tbody>
-                      {visibleScores.map((s) => (
-                        <tr key={s.model} className="border-b border-line">
-                          <th scope="row" className="py-2 pr-4 font-normal">{s.model}</th>
+                      {visibleScores.map((s, i) => (
+                        <tr key={i} className="border-b border-line">
+                          <th scope="row" className="py-2 pr-4 font-normal">
+                            {typeof s.model === "string" ? s.model : t(s.model)}
+                          </th>
                           <td className="py-2 text-right tabular-nums">
                             <Fill text={s.score} />
                           </td>
