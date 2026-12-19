@@ -156,7 +156,9 @@ export function ProjectDetailView({
                     <thead>
                       <tr className="border-b-2 border-ink">
                         <th scope="col" className="py-2 pr-4 font-semibold">{t(ui.detail.model)}</th>
-                        <th scope="col" className="py-2 text-right font-semibold">{d.metric}</th>
+                        <th scope="col" className="py-2 text-right font-semibold">
+                          {typeof d.metric === "string" ? d.metric : d.metric && t(d.metric)}
+                        </th>
                       </tr>
                     </thead>
                     <tbody>

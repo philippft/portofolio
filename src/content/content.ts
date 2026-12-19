@@ -120,7 +120,7 @@ export type ProjectDetail = {
   result: TextBlock;
   takeaway: TextBlock;
   screenshot?: string; // image path, or an [ISI] placeholder
-  metric?: string;
+  metric?: string | L; // plain string, or EN/ID text when the header needs translating
   scores?: { model: string; score: string }[];
 };
 
@@ -208,7 +208,7 @@ export const projects: Project[] = [
       id: 'Membersihkan dataset gambar, lalu fine-tune CNN untuk memilah tiga jenis sampah.',
     },
     result: { en: '0.972 macro-F1, SATRIA DATA', id: 'Macro-F1 0.972, SATRIA DATA' },
-    stack: ['Python', '[ISI: framework yang dipakai]', 'EfficientNetB3', 'MobileNet', 'MD5', 'pHash'],
+    stack: ['Python', '[ISI: framework yang dipakai]', 'EfficientNetB3', 'MobileNet', 'ResNet50', 'MD5', 'pHash', 'CLAHE'],
     thumbnail: '',
     detail: {
       context: {
@@ -220,37 +220,35 @@ export const projects: Project[] = [
         id: 'Membersihkan data sama pentingnya dengan memilih model.',
       },
       problem: {
-        en: 'The competition dataset for 3-class waste classification had corrupted files and duplicate images. Duplicates that land in both training and validation leak information, so the model looks better than it really is.',
-        id: 'Dataset klasifikasi sampah 3 kelas berisi file rusak dan gambar duplikat. Duplikat yang masuk ke data latih sekaligus data validasi membuat model terlihat lebih bagus dari kenyataannya.',
+        en: 'The competition set had 26,527 images in three classes (organic, recyclable, electronic), with corrupted files, duplicates and some mislabelled images. Duplicates that end up in both training and validation make a model look better than it is.',
+        id: 'Dataset lomba berisi 26.527 gambar dalam tiga kelas (organik, daur ulang, elektronik), dengan file rusak, duplikat, dan sebagian gambar salah label. Duplikat yang masuk ke data latih sekaligus validasi membuat model terlihat lebih bagus dari kenyataannya.',
       },
       approach: [
         {
-          en: 'Built an automated cleaning pipeline: removed corrupted files, exact duplicates (MD5 hash) and near-duplicates (perceptual hash / pHash).',
-          id: 'Membuat pipeline pembersihan otomatis: membuang file rusak, duplikat persis (hash MD5), dan duplikat mirip (perceptual hash / pHash).',
+          en: 'Removed 62 exact duplicates (MD5) and 441 near-duplicates (perceptual hash).',
+          id: 'Membuang 62 duplikat persis (MD5) dan 441 duplikat mirip (perceptual hash).',
         },
         {
-          en: 'Fine-tuned two pretrained CNNs, MobileNet and EfficientNetB3, on the cleaned data.',
-          id: 'Fine-tuning dua CNN pretrained, MobileNet dan EfficientNetB3, pada data yang sudah bersih.',
+          en: 'Found 291 likely mislabelled images by comparing ResNet50 embeddings within each class, leaving 25,733 clean images.',
+          id: 'Menemukan 291 gambar yang kemungkinan salah label dengan membandingkan embedding ResNet50 di tiap kelas, menyisakan 25.733 gambar bersih.',
         },
         {
-          en: 'Compared both with macro-F1 so every class counts equally.',
-          id: 'Membandingkan keduanya dengan macro-F1 supaya setiap kelas berbobot sama.',
+          en: 'Brightened 52 dark images with CLAHE and resized everything to 224 px with padding.',
+          id: 'Mencerahkan 52 gambar gelap dengan CLAHE dan me-resize semua gambar ke 224 px dengan padding.',
+        },
+        {
+          en: 'Compared several pretrained CNNs, then fine-tuned EfficientNetB3 as the final model.',
+          id: 'Membandingkan beberapa CNN pretrained, lalu fine-tuning EfficientNetB3 sebagai model akhir.',
         },
       ],
       result: {
         en: 'Fine-tuned EfficientNetB3 reached 0.972 validation macro-F1.',
         id: 'EfficientNetB3 hasil fine-tuning mencapai macro-F1 validasi 0,972.',
       },
-      takeaway: [
-        {
-          en: 'A validation score is only meaningful if the validation set is clean. Removing near-duplicates made the score more honest.',
-          id: 'Skor validasi hanya bermakna kalau data validasinya bersih. Membuang duplikat mirip membuat skornya lebih jujur.',
-        },
-        {
-          en: '[ISI: berapa gambar yang dibuang]',
-          id: '[ISI: berapa gambar yang dibuang]',
-        },
-      ],
+      takeaway: {
+        en: 'Cleaning removed 794 problem images before any training. A validation score is only meaningful if the validation set is clean.',
+        id: 'Pembersihan membuang 794 gambar bermasalah sebelum pelatihan dimulai. Skor validasi hanya bermakna kalau data validasinya bersih.',
+      },
       screenshot: '[ISI: contoh gambar rusak/duplikat di samping gambar bersih]',
       metric: 'Macro-F1',
       scores: [
@@ -269,7 +267,8 @@ export const projects: Project[] = [
       en: 'Cleaned irregular sensor data and built lag and rolling-window features.',
       id: 'Membersihkan data sensor yang tidak teratur dan membuat fitur lag dan rolling window.',
     },
-    stack: ['Python', 'pandas', 'Time series feature engineering', '[ISI: model]'],
+    result: { en: '0.284 RMSE across 30 river stations', id: 'RMSE 0,284 di 30 pos sungai' },
+    stack: ['Python', 'pandas', 'LightGBM', 'XGBoost', 'CatBoost', 'Optuna', 'HydroRIVERS'],
     thumbnail: '',
     detail: {
       context: {
@@ -281,27 +280,46 @@ export const projects: Project[] = [
         id: 'Mengubah data sensor yang berantakan menjadi fitur yang bisa dipelajari model.',
       },
       problem: {
-        en: 'Forecasting water levels from historical hydrological sensor data. The raw series had irregular timestamps, missing values and sensor anomalies.',
-        id: 'Memprediksi tinggi muka air dari data sensor hidrologi historis. Data mentahnya punya timestamp tidak teratur, nilai hilang, dan anomali sensor.',
+        en: 'Forecast river water levels at 30 stations in the Bengawan Solo basin, three times a day. The data mixed 84,000 water-level readings with 888,000 hourly weather rows, and both had hidden gaps, sensor errors and real flood spikes.',
+        id: 'Memprediksi tinggi muka air di 30 pos DAS Bengawan Solo, tiga kali sehari. Datanya menggabungkan 84.000 pembacaan tinggi muka air dengan 888.000 baris cuaca per jam, dan keduanya punya celah tersembunyi, error sensor, dan lonjakan banjir asli.',
       },
       approach: [
         {
-          en: 'Aligned irregular timestamps, filled missing values, and filtered out sensor anomalies and outliers.',
-          id: 'Merapikan timestamp yang tidak teratur, mengisi nilai yang hilang, dan menyaring anomali serta outlier sensor.',
+          en: 'Found disguised missing values: a -999 sentinel in solar radiation (11% of rows) and a 720-row gap on the last day.',
+          id: 'Menemukan missing value tersamar: sentinel -999 di radiasi matahari (11% baris) dan celah 720 baris di hari terakhir.',
         },
         {
-          en: 'Engineered lag features, rolling-window statistics (moving average, variance) and cyclical time features to capture seasonal patterns and how water levels change over time.',
-          id: 'Membuat fitur lag, statistik rolling window (moving average, varians), dan fitur waktu siklis untuk menangkap pola musiman dan dinamika tinggi muka air.',
+          en: 'Split 1,015 outliers into real floods (multi-day runs matching heavy rain, kept) and one-point sensor blips (interpolated).',
+          id: 'Memisahkan 1.015 outlier menjadi banjir asli (beruntun beberapa hari dan cocok dengan hujan lebat, dipertahankan) dan blip sensor satu titik (diinterpolasi).',
+        },
+        {
+          en: 'Aggregated hourly weather to 3, 6 and 24-hour windows by its physics: rain summed, temperature averaged, wind direction by circular mean.',
+          id: 'Mengagregasi cuaca per jam ke jendela 3, 6, dan 24 jam sesuai sifat fisiknya: hujan dijumlah, suhu dirata-rata, arah angin dengan circular mean.',
+        },
+        {
+          en: 'Built lag, rolling and cyclical time features, plus upstream water levels from a river network map (HydroRIVERS). Lagged cross-correlation backed this: 75–78% of station pairs lag in the upstream-to-downstream direction.',
+          id: 'Membuat fitur lag, rolling, dan waktu siklis, ditambah tinggi muka air pos hulu dari peta jaringan sungai (HydroRIVERS). Uji lag cross-correlation mendukungnya: 75–78% pasangan pos punya arah lag dari hulu ke hilir.',
+        },
+        {
+          en: 'Validated with five time-based sliding windows, then blended LightGBM, XGBoost and CatBoost.',
+          id: 'Validasi dengan lima sliding window berbasis waktu, lalu menggabungkan LightGBM, XGBoost, dan CatBoost.',
         },
       ],
       result: {
-        en: '[ISI: model yang dipakai dan metriknya, mis. RMSE/MAE]',
-        id: '[ISI: model yang dipakai dan metriknya, mis. RMSE/MAE]',
+        en: 'A weighted ensemble (LightGBM 0.4, XGBoost 0.3, CatBoost 0.3) reached 0.284 RMSE across five time-based validation windows, slightly ahead of LightGBM alone.',
+        id: 'Ensemble berbobot (LightGBM 0,4, XGBoost 0,3, CatBoost 0,3) mencapai RMSE 0,284 pada lima jendela validasi berbasis waktu, sedikit lebih baik dari LightGBM saja.',
       },
       takeaway: {
-        en: '[ISI: fitur mana yang paling membantu]',
-        id: '[ISI: fitur mana yang paling membantu]',
+        en: 'Not every outlier is noise. Checking spikes against rainfall separated real floods from sensor errors.',
+        id: 'Tidak semua outlier itu noise. Mencocokkan lonjakan dengan curah hujan memisahkan banjir asli dari error sensor.',
       },
+      metric: { en: 'RMSE (lower is better)', id: 'RMSE (makin kecil makin baik)' },
+      scores: [
+        { model: 'Weighted ensemble', score: '0.2839' },
+        { model: 'LightGBM', score: '0.2844' },
+        { model: 'XGBoost', score: '0.2910' },
+        { model: 'CatBoost', score: '0.3506' },
+      ],
     },
   },
   {
@@ -311,11 +329,11 @@ export const projects: Project[] = [
     when: 'Jun 2026',
     featured: true,
     line: {
-      en: 'Recognizes six Balinese gamelan instruments from audio.',
-      id: 'Mengenali enam instrumen gamelan Bali dari audio.',
+      en: 'Recognizes seven Balinese gamelan instruments from audio.',
+      id: 'Mengenali tujuh instrumen gamelan Bali dari audio.',
     },
-    result: { en: '96% accuracy', id: 'Akurasi 96%' },
-    stack: ['Python', 'KNN', 'SVM', 'LSTM', '[ISI: library audio, mis. librosa / MFCC]'],
+    result: { en: '97.3% accuracy', id: 'Akurasi 97,3%' },
+    stack: ['Python', 'NumPy', 'librosa', 'scikit-learn', 'TensorFlow/Keras', 'LSTM'],
     thumbnail: '',
     detail: {
       context: {
@@ -323,42 +341,45 @@ export const projects: Project[] = [
         id: 'Proyek klasifikasi audio, Jun 2026. Machine learning engineer dan data scientist.',
       },
       headline: {
-        en: 'Six Balinese instruments recognized from audio, with classical ML tested against an LSTM.',
-        id: 'Mengenali enam instrumen gamelan Bali dari audio, membandingkan ML klasik dengan LSTM.',
+        en: 'Seven Balinese instruments recognized from audio, with classical ML tested against an LSTM.',
+        id: 'Mengenali tujuh instrumen gamelan Bali dari audio, membandingkan ML klasik dengan LSTM.',
       },
       problem: {
-        en: 'Automatically identify which traditional Balinese instrument is playing in a recording: saron barong, demung, peking, bonang, slenthem or kendhang. Several of them sound alike, which makes the task harder than it looks.',
-        id: 'Mengenali secara otomatis instrumen gamelan Bali yang dimainkan dalam rekaman: saron barong, demung, peking, bonang, slenthem, atau kendhang. Beberapa instrumen bunyinya mirip, jadi tugasnya lebih sulit dari kelihatannya.',
+        en: 'Identify which instrument is playing in a recording: saron, demung, peking, bonang barung, bonang penerus, slenthem or kendhang. Several of them sound alike, which makes the task harder than it looks.',
+        id: 'Mengenali instrumen yang dimainkan dalam rekaman: saron, demung, peking, bonang barung, bonang penerus, slenthem, atau kendhang. Beberapa instrumen bunyinya mirip, jadi tugasnya lebih sulit dari kelihatannya.',
       },
       approach: [
         {
-          en: 'Used a gamelan music dataset and extracted audio features from each recording.',
-          id: 'Memakai dataset musik gamelan dan mengekstrak fitur audio dari setiap rekaman.',
+          en: 'Cut recordings into 3-second clips (1,803 after dropping silent ones) and split by source file, so clips from one recording never sit in both train and test.',
+          id: 'Memotong rekaman menjadi klip 3 detik (1.803 setelah klip hening dibuang) dan membagi data per file, supaya klip dari satu rekaman tidak masuk ke latih dan uji sekaligus.',
         },
         {
-          en: 'Ran the same task with classical ML (KNN, SVM) and deep learning (LSTM).',
-          id: 'Menjalankan tugas yang sama dengan ML klasik (KNN, SVM) dan deep learning (LSTM).',
+          en: 'Wrote the MFCC pipeline from scratch in NumPy: pre-emphasis, 25 ms framing, Hamming window, FFT, 26-band mel filter bank, log and DCT.',
+          id: 'Menulis pipeline MFCC sendiri dengan NumPy: pre-emphasis, framing 25 ms, Hamming window, FFT, 26 mel filter bank, log, dan DCT.',
         },
         {
-          en: 'Compared the models, then optimized the final architecture.',
-          id: 'Membandingkan model, lalu mengoptimalkan arsitektur akhir.',
+          en: 'Fed KNN and SVM the mean and spread of each coefficient, and fed an LSTM the full MFCC sequence.',
+          id: 'KNN dan SVM memakai rata-rata dan sebaran tiap koefisien, sedangkan LSTM membaca urutan MFCC secara utuh.',
+        },
+        {
+          en: 'Tripled the training set with noise and time-shift augmentation, applied equally to all three models.',
+          id: 'Melipatgandakan data latih 3 kali dengan augmentasi noise dan time shift, sama untuk ketiga model.',
         },
       ],
       result: {
-        en: '96% accuracy on the final system.',
-        id: 'Akurasi 96% pada sistem akhir.',
+        en: 'The LSTM reached 97.3% accuracy and 89.8% macro-F1 on 300 test clips (96.3% ± 1.2% over 5 seeds), ahead of SVM (92.7%) and KNN (92.3%).',
+        id: 'LSTM meraih akurasi 97,3% dan F1 macro 89,8% pada 300 klip uji (96,3% ± 1,2% di 5 seed), mengungguli SVM (92,7%) dan KNN (92,3%).',
       },
       takeaway: {
-        en: '[ISI: model mana yang menang, dan kenapa menurutmu]',
-        id: '[ISI: model mana yang menang, dan kenapa menurutmu]',
+        en: 'KNN and SVM only saw averaged MFCC values, while the LSTM read how the sound changes over time. That timing is what separates instruments with similar pitch.',
+        id: 'KNN dan SVM hanya melihat rata-rata MFCC, sedangkan LSTM membaca perubahan suara dari waktu ke waktu. Pola waktu itulah yang membedakan instrumen bernada mirip.',
       },
       screenshot: '[ISI: spektrogram tiap instrumen atau confusion matrix]',
       metric: 'Accuracy',
       scores: [
-        { model: 'KNN', score: '[ISI]' },
-        { model: 'SVM', score: '[ISI]' },
-        { model: 'LSTM', score: '[ISI]' },
-        { model: 'Final', score: '96%' },
+        { model: 'LSTM', score: '97.3%' },
+        { model: 'SVM', score: '92.7%' },
+        { model: 'KNN', score: '92.3%' },
       ],
     },
   },
@@ -372,15 +393,8 @@ export const projects: Project[] = [
       en: 'AdaBoost, random forest and SVM across four sampling scenarios. Team lead.',
       id: 'AdaBoost, random forest, dan SVM di empat skenario sampling. Ketua tim.',
     },
-    stack: [
-      'Python',
-      '[ISI: framework yang dipakai]',
-      'AdaBoost',
-      'Random forest',
-      'SVM',
-      'Hybrid sampling',
-      '[ISI: mis. SMOTE + undersampling]',
-    ],
+    result: { en: '95% CV accuracy, AdaBoost + hybrid sampling', id: 'Akurasi CV 95%, AdaBoost + hybrid sampling' },
+    stack: ['Python', 'scikit-learn', 'imbalanced-learn', 'AdaBoost', 'Random forest', 'SVM', 'SMOTE'],
     thumbnail: '',
     detail: {
       context: {
@@ -392,27 +406,45 @@ export const projects: Project[] = [
         id: 'Memprediksi UMKM yang bertahan, lewat empat skenario sampling.',
       },
       problem: {
-        en: 'Many UMKM (micro, small and medium businesses) fail. The goal was to predict success and sustainability from data so that risk can be spotted early. Failed and successful businesses are not equally represented, so class imbalance had to be handled.',
-        id: 'Banyak UMKM gagal. Tujuannya memprediksi keberhasilan dan keberlanjutan UMKM dari data, supaya risikonya bisa terlihat lebih awal. Jumlah UMKM yang gagal dan berhasil tidak seimbang, jadi ketidakseimbangan kelas perlu ditangani.',
+        en: 'Many small businesses (UMKM) fail, and spotting the risk early helps lenders and mentors act in time. The competition data had 250 businesses and 12 features, but only 24.8% were labelled successful, so a model could score well just by guessing "fail".',
+        id: 'Banyak UMKM gagal, dan mengenali risikonya lebih awal membantu pemberi modal dan pendamping bertindak tepat waktu. Data lomba berisi 250 UMKM dengan 12 fitur, tapi hanya 24,8% yang berlabel berhasil, jadi model bisa terlihat bagus hanya dengan menebak "gagal".',
       },
       approach: [
         {
-          en: 'Designed a comparison pipeline with 4 experimental scenarios using hybrid sampling to handle class imbalance.',
-          id: 'Merancang pipeline perbandingan dengan 4 skenario eksperimen memakai hybrid sampling untuk menangani ketidakseimbangan kelas.',
+          en: 'Scaled the numeric features (Min-Max) and one-hot encoded education level.',
+          id: 'Menormalisasi fitur numerik (Min-Max) dan one-hot encoding untuk tingkat pendidikan.',
         },
         {
-          en: 'Tested three algorithms in every scenario: AdaBoost, random forest and SVM.',
-          id: 'Menguji tiga algoritma di setiap skenario: AdaBoost, random forest, dan SVM.',
+          en: 'Held out 20% as a final test set, then used stratified 5-fold cross validation on the rest.',
+          id: 'Menyisihkan 20% sebagai data uji akhir, lalu stratified 5-fold cross validation pada sisanya.',
+        },
+        {
+          en: 'Selected features with ANOVA (numeric) and Chi-Square (categorical), cutting 12 features to 6.',
+          id: 'Seleksi fitur dengan ANOVA (numerik) dan Chi-Square (kategorik), dari 12 menjadi 6 fitur.',
+        },
+        {
+          en: 'Balanced the classes inside each fold, so no synthetic data leaked into validation: SMOTE, or hybrid sampling (SMOTE up to 100, then undersampling to 100:100).',
+          id: 'Menyeimbangkan kelas di dalam tiap fold supaya data sintetis tidak bocor ke validasi: SMOTE, atau hybrid sampling (SMOTE sampai 100, lalu undersampling menjadi 100:100).',
+        },
+        {
+          en: 'Compared Random Forest, SVM and AdaBoost across four scenarios: baseline, feature selection, sampling, and both.',
+          id: 'Membandingkan Random Forest, SVM, dan AdaBoost di empat skenario: baseline, seleksi fitur, sampling, dan keduanya.',
         },
       ],
       result: {
-        en: '[ISI: model + skenario terbaik dan skornya]',
-        id: '[ISI: model + skenario terbaik dan skornya]',
+        en: 'AdaBoost with hybrid sampling scored 95% accuracy and 93.4% F1 in 5-fold cross validation, and 98% accuracy (49 of 50) on the held-out test set. Industry experience, initial capital and age were its most important features.',
+        id: 'AdaBoost dengan hybrid sampling meraih akurasi 95% dan F1 93,4% pada 5-fold cross validation, serta akurasi 98% (49 dari 50) pada data uji. Fitur paling berpengaruh: pengalaman industri, modal awal, dan usia.',
       },
       takeaway: {
-        en: '[ISI: efek sampling terhadap hasil]',
-        id: '[ISI: efek sampling terhadap hasil]',
+        en: 'Balancing the classes helped far more than cutting features. With only 12 features, selection removed little noise.',
+        id: 'Menyeimbangkan kelas jauh lebih berpengaruh daripada mengurangi fitur. Dengan hanya 12 fitur, seleksi fitur hampir tidak membuang noise.',
       },
+      metric: 'F1',
+      scores: [
+        { model: 'AdaBoost + hybrid sampling', score: '93.36%' },
+        { model: 'SVM + hybrid sampling', score: '92.03%' },
+        { model: 'Random Forest + feature selection + SMOTE', score: '88.89%' },
+      ],
     },
   },
   {
